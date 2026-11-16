@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-TW" class="h-full bg-neutral-900 text-neutral-100">
+<html lang="zh-TW" class="h-full bg-neutral-950 text-neutral-100">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>雲端心電感應 | Telepathy Game</title>
+    <title>雲端心電感應 | Telepathy Sync</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -11,42 +11,29 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                        sans: ['Pretendard', 'Outfit', 'Noto Sans TC', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
                         mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
-                    },
-                    colors: {
-                        brand: {
-                            50: '#f6f6f6',
-                            100: '#e7e7e7',
-                            200: '#d1d1d1',
-                            300: '#b0b0b0',
-                            400: '#888888',
-                            500: '#6d6d6d',
-                            600: '#5d5d5d',
-                            700: '#4f4f4f',
-                            800: '#454545',
-                            900: '#3d3d3d',
-                            950: '#0f0f0f',
-                        }
                     }
                 }
             }
         }
     </script>
-    <!-- Google Fonts for Korean Minimalist Feel -->
+    <!-- Google Fonts: Korean Minimalist Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
         body {
             font-family: 'Outfit', 'Noto Sans TC', sans-serif;
-            letter-spacing: -0.01em;
+            letter-spacing: -0.02em;
+            background-color: #050505;
+            background-image: radial-gradient(circle at 50% 0%, #171717 0%, #050505 70%);
         }
 
-        /* 3D Card Flip CSS */
+        /* 3D Card Flip Core Mechanics */
         .perspective-1000 {
             perspective: 1000px;
         }
@@ -61,347 +48,425 @@
             transform: rotateY(180deg);
         }
 
-        /* Card flip logic class */
+        /* Smooth Spring 3D Flip Animation */
         .card-inner {
-            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .card-container.is-flipped .card-inner {
             transform: rotateY(180deg);
         }
 
-        /* Korean Minimal Glassmorphism & Noise Effect */
-        .korean-card {
-            background: rgba(20, 20, 20, 0.75);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+        /* Korean Minimalist Monochrome Glassmorphism */
+        .korean-panel {
+            background: rgba(18, 18, 18, 0.78);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
         }
 
         .korean-input {
-            background: rgba(10, 10, 10, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(8, 8, 8, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             transition: all 0.25s ease;
         }
         .korean-input:focus {
-            border-color: rgba(255, 255, 255, 0.8);
+            border-color: #ffffff;
             outline: none;
-            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+        }
+
+        /* Subtle Monochrome Grid Pattern on Card Back */
+        .card-pattern {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+            background-size: 14px 14px;
         }
 
         /* Custom Scrollbar */
         ::-webkit-scrollbar {
-            width: 6px;
+            width: 5px;
         }
         ::-webkit-scrollbar-track {
-            background: #0f0f0f;
+            background: #050505;
         }
         ::-webkit-scrollbar-thumb {
-            background: #333;
-            border-radius: 3px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #555;
+            background: #262626;
+            border-radius: 9999px;
         }
     </style>
 </head>
-<body class="h-full flex flex-col justify-between bg-black text-neutral-100 selection:bg-white selection:text-black">
+<body class="min-h-full flex flex-col justify-between text-neutral-100 selection:bg-white selection:text-black">
 
     <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
 
-    <!-- Main Header -->
-    <header class="border-b border-neutral-800 px-6 py-4 flex items-center justify-between bg-black/80 backdrop-blur-md sticky top-0 z-40">
-        <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-full bg-white text-black font-extrabold flex items-center justify-center text-sm tracking-tighter">
-                TP
+    <!-- Top Navigation Bar -->
+    <header class="border-b border-white/10 px-5 sm:px-8 py-4 flex items-center justify-between bg-black/70 backdrop-blur-xl sticky top-0 z-40">
+        <div class="flex items-center gap-3.5">
+            <div class="w-9 h-9 rounded-full bg-white text-black font-black flex items-center justify-center text-xs tracking-tighter shadow-md">
+                SYNC
             </div>
             <div>
-                <h1 class="text-sm font-bold tracking-wider uppercase text-neutral-200">雲端心電感應</h1>
-                <p class="text-[10px] text-neutral-500 font-mono tracking-widest uppercase">Telepathy Sync Game</p>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-sm sm:text-base font-bold tracking-wider text-white">雲端心電感應</h1>
+                    <span class="hidden sm:inline-block text-[10px] font-mono px-2 py-0.5 rounded-full border border-white/15 text-neutral-400">TELEPATHY</span>
+                </div>
+                <p class="text-[10px] text-neutral-500 font-mono tracking-widest uppercase">Korean Monochrome Edition</p>
             </div>
         </div>
 
-        <!-- Dynamic Header Room Stats (Only shown when inside room) -->
-        <div id="header-room-info" class="hidden items-center gap-3 sm:gap-4">
-            <div class="flex items-center gap-2 bg-neutral-900 border border-neutral-800 px-3 py-1.5 rounded-full text-xs font-mono">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span class="text-neutral-400">房號:</span>
-                <span id="display-room-code" class="font-bold text-white uppercase tracking-wider">----</span>
-                <button onclick="copyRoomCode()" class="ml-1 text-neutral-400 hover:text-white transition-colors p-1" title="複製房間代碼">
-                    <i class="fa-regular fa-copy"></i>
+        <!-- Room Controls (Active after login) -->
+        <div id="header-room-info" class="hidden items-center gap-2 sm:gap-3">
+            <div class="flex items-center gap-2 bg-neutral-900/90 border border-white/15 px-3 py-1.5 rounded-full text-xs font-mono">
+                <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-neutral-400 hidden xs:inline">ROOM</span>
+                <span id="display-room-code" class="font-bold text-white tracking-widest">----</span>
+                <button onclick="copyInviteLink()" class="ml-1 text-neutral-400 hover:text-white transition-colors p-1" title="複製分組邀請連結與房號">
+                    <i class="fa-solid fa-share-nodes"></i>
                 </button>
             </div>
-            <button onclick="leaveRoom()" class="text-xs text-neutral-400 hover:text-red-400 border border-neutral-800 hover:border-red-900/50 px-3 py-1.5 rounded-full transition-all">
-                離開房間
+            <button onclick="leaveRoom()" class="text-xs text-neutral-400 hover:text-white bg-neutral-900/60 hover:bg-neutral-800 border border-white/10 px-3.5 py-1.5 rounded-full transition-all">
+                切換房間
             </button>
         </div>
     </header>
 
-    <!-- Main Content Area -->
-    <main class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 md:p-8 flex flex-col justify-center">
+    <!-- Main Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col justify-center">
 
-        <!-- STEP 1: ROOM LOGIN / JOIN SCREEN -->
-        <section id="screen-login" class="max-w-md w-full mx-auto my-auto space-y-6 transition-all duration-300">
-            <div class="text-center space-y-2">
-                <span class="text-xs font-mono uppercase tracking-widest text-neutral-500 border border-neutral-800 px-3 py-1 rounded-full">
-                    Minimalist Sync Platform
+        <!-- VIEW 1: ROOM ROUTING / LOGIN SCREEN -->
+        <section id="screen-login" class="max-w-md w-full mx-auto my-auto space-y-6">
+            <div class="text-center space-y-2.5">
+                <span class="inline-block text-[11px] font-mono uppercase tracking-[0.2em] text-neutral-400 border border-white/15 px-3.5 py-1 rounded-full bg-white/[0.02]">
+                    Room Routing & Sync
                 </span>
-                <h2 class="text-3xl font-light text-white tracking-tight">心電感應 <span class="font-bold">連線對決</span></h2>
-                <p class="text-xs text-neutral-400">輸入同班同學/朋友的房間代碼，測試你們的雲端默契</p>
+                <h2 class="text-3xl sm:text-4xl font-light text-white tracking-tight">
+                    心電感應 <span class="font-extrabold">分組連線</span>
+                </h2>
+                <p class="text-xs sm:text-sm text-neutral-400 font-light">
+                    輸入房號加入同學的對戰分組，或創建新房間產生專屬號碼
+                </p>
             </div>
 
-            <div class="korean-card p-6 sm:p-8 rounded-2xl shadow-2xl space-y-5">
+            <div class="korean-panel p-6 sm:p-8 rounded-3xl space-y-5">
+                <!-- Player Name -->
                 <div>
-                    <label class="block text-xs font-mono text-neutral-400 uppercase tracking-wider mb-2">玩家暱稱 (Your Name)</label>
-                    <input type="text" id="input-player-name" placeholder="例如: 敏智 / Alex" 
-                           class="korean-input w-full px-4 py-3 rounded-xl text-sm text-white placeholder-neutral-600">
+                    <label class="block text-[11px] font-mono text-neutral-400 uppercase tracking-widest mb-2">
+                        玩家暱稱 / PLAYER NAME
+                    </label>
+                    <input type="text" id="input-player-name" maxlength="16" placeholder="輸入你的名字 (例如: 志훈 / Mina)"
+                           onkeydown="if(event.key === 'Enter') enterGame('join')"
+                           class="korean-input w-full px-4 py-3.5 rounded-2xl text-sm text-white placeholder-neutral-600">
                 </div>
 
+                <!-- Room Code -->
                 <div>
-                    <label class="block text-xs font-mono text-neutral-400 uppercase tracking-wider mb-2">房間代碼 (Room Code)</label>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-[11px] font-mono text-neutral-400 uppercase tracking-widest">
+                            房間代碼 / ROOM CODE
+                        </label>
+                        <span class="text-[10px] font-mono text-neutral-500">相同房號即為同一組</span>
+                    </div>
                     <div class="flex gap-2">
-                        <input type="text" id="input-room-code" placeholder="例如: 8888" 
-                               class="korean-input w-full px-4 py-3 rounded-xl text-sm font-mono tracking-widest uppercase text-white placeholder-neutral-600">
-                        <button onclick="generateRandomRoom()" class="px-4 py-3 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-neutral-300 text-xs font-mono rounded-xl transition-all whitespace-nowrap">
-                            隨機
+                        <input type="text" id="input-room-code" maxlength="12" placeholder="輸入或點擊隨機產生房號"
+                               onkeydown="if(event.key === 'Enter') enterGame('join')"
+                               class="korean-input w-full px-4 py-3.5 rounded-2xl text-sm font-mono font-bold tracking-[0.2em] uppercase text-white placeholder-neutral-600">
+                        <button type="button" onclick="generateRandomRoom()"
+                                class="px-4 py-3.5 bg-neutral-900 hover:bg-neutral-800 border border-white/15 text-neutral-200 text-xs font-mono rounded-2xl transition-all whitespace-nowrap active:scale-95">
+                            <i class="fa-solid fa-dice mr-1"></i>隨機號
                         </button>
                     </div>
                 </div>
 
-                <div class="pt-2 grid grid-cols-2 gap-3">
-                    <button onclick="enterGame('join')" 
-                            class="w-full py-3.5 px-4 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-white font-medium text-sm rounded-xl transition-all flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-right-to-bracket text-xs"></i> 加入房間
+                <!-- Action Buttons -->
+                <div class="pt-3 grid grid-cols-2 gap-3">
+                    <button type="button" onclick="enterGame('join')"
+                            class="w-full py-3.5 px-4 bg-neutral-900 hover:bg-neutral-800 border border-white/15 text-white font-medium text-sm rounded-2xl transition-all flex items-center justify-center gap-2 active:scale-98">
+                        <i class="fa-solid fa-right-to-bracket text-xs text-neutral-400"></i> 加入分組
                     </button>
-                    <button onclick="enterGame('create')" 
-                            class="w-full py-3.5 px-4 bg-white hover:bg-neutral-200 text-black font-semibold text-sm rounded-xl transition-all shadow-lg shadow-white/5 flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-plus text-xs"></i> 創建房間
+                    <button type="button" onclick="enterGame('create')"
+                            class="w-full py-3.5 px-4 bg-white hover:bg-neutral-200 text-black font-bold text-sm rounded-2xl transition-all shadow-lg shadow-white/10 flex items-center justify-center gap-2 active:scale-98">
+                        <i class="fa-solid fa-plus text-xs"></i> 開房產生號碼
                     </button>
                 </div>
             </div>
         </section>
 
-        <!-- STEP 2: GAMEPLAY DASHBOARD (ROOM ACTIVE) -->
-        <section id="screen-game" class="hidden space-y-8 my-auto">
-            
-            <!-- Question Banner -->
-            <div class="korean-card p-6 sm:p-8 rounded-2xl border-l-4 border-l-white space-y-3 relative overflow-hidden">
+        <!-- VIEW 2: ACTIVE GAME ROOM -->
+        <section id="screen-game" class="hidden space-y-6 sm:space-y-8 my-auto">
+
+            <!-- Question & Status Board -->
+            <div class="korean-panel p-6 sm:p-8 rounded-3xl border-l-4 border-l-white space-y-4 relative overflow-hidden">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <span id="game-status-badge" class="px-2.5 py-1 bg-neutral-800 text-neutral-300 border border-neutral-700 rounded-full text-[11px] font-mono uppercase tracking-wider">
-                            <i class="fa-solid fa-spinner animate-spin mr-1"></i> 連線中
+                    <div class="flex items-center gap-2.5">
+                        <span id="game-status-badge" class="px-3 py-1 bg-neutral-900 text-neutral-300 border border-white/15 rounded-full text-[11px] font-mono uppercase tracking-wider">
+                            <i class="fa-solid fa-circle-notch animate-spin mr-1.5"></i> 連線同步中
                         </span>
-                        <span class="text-xs text-neutral-500 font-mono" id="last-sync-time">同步時間: --:--:--</span>
+                        <span id="last-sync-time" class="text-[11px] text-neutral-500 font-mono">SYNC: --:--:--</span>
                     </div>
-                    <span class="text-xs font-mono text-neutral-500" id="current-user-display">---</span>
+                    <div class="flex items-center gap-2 text-xs font-mono text-neutral-400 bg-black/50 px-3 py-1 rounded-full border border-white/10">
+                        <i class="fa-regular fa-user text-[10px]"></i>
+                        <span id="current-user-display">---</span>
+                    </div>
                 </div>
 
-                <div class="pt-2">
-                    <h3 class="text-xs font-mono uppercase tracking-widest text-neutral-400 mb-1">CURRENT QUESTION</h3>
-                    <div id="display-question" class="text-2xl sm:text-4xl font-bold text-white tracking-tight leading-snug">
+                <div class="pt-1">
+                    <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-neutral-500 mb-1.5">TOPIC / 本局題目</p>
+                    <h2 id="display-question" class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-snug break-words">
                         等待房主出題中...
-                    </div>
+                    </h2>
                 </div>
             </div>
 
-            <!-- Answer Submission Bar (Visible when status is 'playing') -->
-            <div id="answer-input-block" class="korean-card p-4 sm:p-6 rounded-2xl space-y-3 hidden">
-                <label class="block text-xs font-mono text-neutral-400 uppercase tracking-wider">作答區域 (Your Answer)</label>
+            <!-- Answer Input Section (Shown only when status === 'playing') -->
+            <div id="answer-input-block" class="korean-panel p-5 sm:p-6 rounded-3xl space-y-3 hidden transition-all">
+                <div class="flex items-center justify-between">
+                    <label class="text-[11px] font-mono text-neutral-400 uppercase tracking-widest">
+                        YOUR TELEPATHY / 輸入你的默契答案
+                    </label>
+                    <span id="submitted-status-text" class="text-xs text-white font-mono hidden flex items-center gap-1.5 bg-white/10 px-2.5 py-0.5 rounded-full">
+                        <i class="fa-solid fa-check text-[10px]"></i> 已鎖定答案（開牌前可修改）
+                    </span>
+                </div>
                 <div class="flex flex-col sm:flex-row gap-3">
-                    <input type="text" id="input-player-answer" placeholder="請輸入你的心電感應答案..." 
+                    <input type="text" id="input-player-answer" maxlength="40" placeholder="寫下你腦海中的第一個直覺答案..."
                            onkeydown="if(event.key === 'Enter') submitAnswer()"
-                           class="korean-input flex-1 px-4 py-3 rounded-xl text-sm text-white placeholder-neutral-600">
-                    <button onclick="submitAnswer()" id="btn-submit-answer"
-                            class="px-8 py-3 bg-white hover:bg-neutral-200 text-black font-semibold text-sm rounded-xl transition-all shadow-md flex items-center justify-center gap-2 whitespace-nowrap">
-                        <i class="fa-solid fa-paper-plane text-xs"></i> 傳送答案
+                           class="korean-input flex-1 px-4 py-3.5 rounded-2xl text-sm sm:text-base text-white placeholder-neutral-600">
+                    <button type="button" onclick="submitAnswer()" id="btn-submit-answer"
+                            class="px-8 py-3.5 bg-white hover:bg-neutral-200 text-black font-bold text-sm rounded-2xl transition-all shadow-lg flex items-center justify-center gap-2 whitespace-nowrap active:scale-95">
+                        <i class="fa-solid fa-paper-plane text-xs"></i> 送出答案
                     </button>
                 </div>
-                <div id="submitted-status-text" class="text-xs text-emerald-400 font-mono hidden flex items-center gap-1.5">
-                    <i class="fa-solid fa-circle-check"></i> 已成功送出答案！在開牌前仍可重複修訂送出。
-                </div>
             </div>
 
-            <!-- Players 3D Cards Grid -->
+            <!-- 3D Flip Cards Grid -->
             <div class="space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-800 pb-3">
-                    <h4 class="text-xs font-mono uppercase tracking-widest text-neutral-400 flex items-center gap-2">
-                        <i class="fa-solid fa-users text-neutral-500"></i> 房間全體玩家狀態 (<span id="player-count">0</span>)
-                    </h4>
-                    <span class="text-xs text-neutral-500">卡牌將在房主點擊開牌時全網頁同步翻轉</span>
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                    <h3 class="text-xs font-mono uppercase tracking-widest text-neutral-300 flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-neutral-500"></i>
+                        分組玩家卡牌 (<span id="player-count" class="text-white font-bold">0</span>)
+                    </h3>
+                    <span class="text-[11px] font-mono text-neutral-500">
+                        房主按下開牌時，全體卡牌將同步 3D 翻轉揭曉
+                    </span>
                 </div>
 
-                <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                    <!-- Cards will be rendered dynamically here -->
+                <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+                    <!-- Dynamic 3D Player Cards -->
                 </div>
             </div>
         </section>
 
     </main>
 
-    <!-- Footer & Discrete Host Entrance -->
-    <footer class="border-t border-neutral-900 px-6 py-4 text-center text-xs text-neutral-600 font-mono relative">
-        <p>© TELEPATHY GAME. KOREAN MONOCHROME EDITION.</p>
-        
-        <!-- Subtle Hidden Host Controller Button Trigger -->
-        <button onclick="toggleHostModal()" 
+    <!-- Minimal Footer with Hidden Host Trigger -->
+    <footer class="border-t border-white/10 px-6 py-4 text-center text-[11px] text-neutral-600 font-mono relative select-none">
+        <p>© CLOUD TELEPATHY SYNC. MONOCHROME EDITION.</p>
+
+        <!-- Hidden Host Console Trigger Button (Subtle Key Icon at Bottom Right) -->
+        <button type="button" onclick="toggleHostModal()"
                 title="房主隱藏控制台"
-                class="absolute right-6 bottom-3 text-neutral-700 hover:text-white transition-colors duration-300 p-2.5 text-xs">
-            <i class="fa-solid fa-key opacity-40 hover:opacity-100"></i>
+                aria-label="房主隱藏控制台"
+                class="fixed right-4 bottom-3 z-40 w-9 h-9 rounded-full flex items-center justify-center text-neutral-700 hover:text-white hover:bg-white/10 transition-all duration-300">
+            <i class="fa-solid fa-key text-xs opacity-35 hover:opacity-100"></i>
         </button>
     </footer>
 
-    <!-- HOST CONTROL PANEL MODAL (隱藏房主控制台) -->
-    <div id="host-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
-        <div class="korean-card max-w-lg w-full p-6 sm:p-8 rounded-2xl border border-neutral-700 space-y-6 shadow-2xl relative">
-            <div class="flex items-center justify-between border-b border-neutral-800 pb-4">
-                <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 bg-white rounded-full"></span>
-                    <h3 class="text-lg font-bold text-white tracking-wide">房主控制面板 (Host Console)</h3>
+    <!-- HIDDEN HOST CONSOLE MODAL -->
+    <div id="host-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="korean-panel max-w-lg w-full p-6 sm:p-8 rounded-3xl border border-white/20 space-y-6 shadow-2xl relative">
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between border-b border-white/10 pb-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 bg-white rounded-full animate-pulse"></span>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-white tracking-wide">隱藏房主控制台</h3>
+                        <p class="text-[10px] font-mono text-neutral-400 uppercase tracking-widest">HOST CONTROL PANEL</p>
+                    </div>
                 </div>
-                <button onclick="toggleHostModal()" class="text-neutral-400 hover:text-white text-lg p-2">
+                <button type="button" onclick="toggleHostModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 text-neutral-400 hover:text-white flex items-center justify-center transition-colors">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <!-- Set Question Section -->
-            <div class="space-y-3">
-                <label class="block text-xs font-mono text-neutral-400 uppercase tracking-wider">發布新題目 (Set Question)</label>
-                <div class="space-y-2">
-                    <textarea id="host-input-question" rows="3" placeholder="例如：提到韓國美食第一個想到的是？" 
-                              class="korean-input w-full p-3 rounded-xl text-sm text-white placeholder-neutral-600 resize-none"></textarea>
-                    <button onclick="hostSetQuestion()" 
-                            class="w-full py-3 bg-white hover:bg-neutral-200 text-black font-semibold text-sm rounded-xl transition-all shadow-md flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-bullhorn text-xs"></i> 發布題目並開始收集答案
-                    </button>
-                </div>
+            <!-- Room Info Banner inside Modal -->
+            <div class="bg-black/60 border border-white/10 rounded-2xl p-3.5 flex items-center justify-between text-xs font-mono">
+                <span class="text-neutral-400">目前控制房號：<strong id="host-modal-room-code" class="text-white tracking-widest">未進入房間</strong></span>
+                <button type="button" onclick="copyInviteLink()" class="text-neutral-300 hover:text-white underline">
+                    複製邀請連結
+                </button>
             </div>
 
-            <!-- Control Actions Grid -->
-            <div class="pt-4 border-t border-neutral-800 space-y-3">
-                <label class="block text-xs font-mono text-neutral-400 uppercase tracking-wider">遊戲狀態管理 (Game Flow)</label>
+            <!-- 1. Set Question -->
+            <div class="space-y-2.5">
+                <label class="block text-[11px] font-mono text-neutral-400 uppercase tracking-widest">
+                    STEP 1. 發布新題目 (自動清空上一局答案)
+                </label>
+                <textarea id="host-input-question" rows="2" placeholder="例如：說到韓國最經典的宵夜，第一個想到的是？"
+                          class="korean-input w-full p-3.5 rounded-2xl text-sm text-white placeholder-neutral-600 resize-none"></textarea>
+                <button type="button" onclick="hostSetQuestion()"
+                        class="w-full py-3.5 bg-white hover:bg-neutral-200 text-black font-bold text-sm rounded-2xl transition-all shadow-md flex items-center justify-center gap-2 active:scale-98">
+                    <i class="fa-solid fa-bullhorn text-xs"></i> 出題並開始收集答案
+                </button>
+            </div>
+
+            <!-- 2. Reveal & Reset Actions -->
+            <div class="pt-4 border-t border-white/10 space-y-2.5">
+                <label class="block text-[11px] font-mono text-neutral-400 uppercase tracking-widest">
+                    STEP 2. 同步開牌與房間管理
+                </label>
                 <div class="grid grid-cols-2 gap-3">
-                    <button onclick="hostRevealCards()" 
-                            class="py-3 px-4 bg-emerald-950/40 hover:bg-emerald-900/60 border border-emerald-700/50 text-emerald-200 font-medium text-sm rounded-xl transition-all flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-eye text-xs"></i> 全體 3D 開牌
+                    <button type="button" onclick="hostRevealCards()"
+                            class="py-3.5 px-4 bg-neutral-100 hover:bg-white text-black font-bold text-sm rounded-2xl transition-all flex items-center justify-center gap-2 shadow-md active:scale-98">
+                        <i class="fa-solid fa-wand-magic-sparkles text-xs"></i> 全體 3D 開牌
                     </button>
-                    <button onclick="hostResetGame()" 
-                            class="py-3 px-4 bg-red-950/40 hover:bg-red-900/60 border border-red-700/50 text-red-200 font-medium text-sm rounded-xl transition-all flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-rotate-left text-xs"></i> 重置房間狀態
+                    <button type="button" onclick="hostResetGame()"
+                            class="py-3.5 px-4 bg-neutral-900 hover:bg-neutral-800 border border-white/15 text-neutral-300 hover:text-white font-medium text-sm rounded-2xl transition-all flex items-center justify-center gap-2 active:scale-98">
+                        <i class="fa-solid fa-rotate-left text-xs"></i> 重置房間
                     </button>
                 </div>
-            </div>
-
-            <div class="text-[11px] text-neutral-500 font-mono text-center pt-2">
-                提示：控制操作將會同步給目前房號 <span id="host-modal-room-code" class="text-neutral-300 underline">----</span> 的所有玩家
             </div>
         </div>
     </div>
 
-    <!-- Vanilla JS Logic -->
+    <!-- Vanilla JavaScript Application Logic -->
     <script>
-        // CONFIG & CONSTANTS
+        // ==========================================
+        // 1. CONFIGURATION & GAS API CONSTANTS
+        // ==========================================
         const SHEET_NAME = 'TelepathyData';
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwWcVBUFs-0MP5WuiGNDFpyrDrmKqalhK5Uklf2P0BLxO6nmb4CJemwTKiOwL8GWbte/exec";
-        const POLLING_INTERVAL = 2000; // 2 seconds
+        const POLLING_INTERVAL = 2000; // 每 2 秒輪詢一次 Google 試算表最新狀態
 
-        // GAME STATE LOCAL VARIABLES
+        // ==========================================
+        // 2. APPLICATION STATE
+        // ==========================================
         let currentRoomCode = "";
         let currentPlayerName = "";
         let pollingTimer = null;
         let lastKnownStatus = "setup";
-        let lastRenderedSignature = ""; // 用於比對資料是否變更，避免無意義的 DOM 重繪中斷 3D 動畫
-        let isOfflineDemoMode = false; // 當預覽環境阻擋外部 GAS 連線時自動啟用本地模擬模式
-        const mockDatabase = {}; // 本地模擬房間資料庫
+        let lastRenderedAnswersJSON = "";
 
-        // INITIALIZATION
+        // ==========================================
+        // 3. INITIALIZATION & URL ROOM ROUTING
+        // ==========================================
         window.addEventListener('DOMContentLoaded', () => {
             const urlParams = new URLSearchParams(window.location.search);
             const urlRoom = urlParams.get('room');
             const savedRoom = localStorage.getItem('tp_room_code');
             const savedName = localStorage.getItem('tp_player_name');
-            
+
             if (urlRoom) {
-                document.getElementById('input-room-code').value = urlRoom.toUpperCase();
+                document.getElementById('input-room-code').value = urlRoom.trim().toUpperCase();
+                showToast(`已自動帶入分組房號：${urlRoom.trim().toUpperCase()}`, 'info');
             } else if (savedRoom) {
                 document.getElementById('input-room-code').value = savedRoom;
             }
-            if (savedName) document.getElementById('input-player-name').value = savedName;
+
+            if (savedName) {
+                document.getElementById('input-player-name').value = savedName;
+            }
         });
 
-        // TOAST NOTIFICATION UTILITY
+        // ==========================================
+        // 4. UI UTILITIES (TOAST & CLIPBOARD)
+        // ==========================================
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
-            
-            const bgClass = type === 'error' 
-                ? 'bg-red-950 border-red-800 text-red-200' 
-                : type === 'success' 
-                ? 'bg-neutral-900 border-white/40 text-white' 
-                : 'bg-neutral-900 border-neutral-800 text-neutral-300';
-            
-            toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-xl border text-xs font-mono shadow-2xl transition-all duration-300 transform translate-y-2 opacity-0 ${bgClass}`;
-            toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-triangle-exclamation' : 'fa-circle-info'}"></i> <span>${message}</span>`;
-            
+
+            const styleMap = {
+                error: 'bg-neutral-900 border-red-500/60 text-red-200',
+                success: 'bg-white border-white text-black font-semibold',
+                info: 'bg-neutral-900/95 border-white/20 text-neutral-200'
+            };
+            const iconMap = {
+                error: 'fa-triangle-exclamation text-red-400',
+                success: 'fa-circle-check text-black',
+                info: 'fa-circle-info text-neutral-400'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border text-xs font-mono shadow-2xl transition-all duration-300 transform translate-y-2 opacity-0 ${styleMap[type] || styleMap.info}`;
+            toast.innerHTML = `<i class="fa-solid ${iconMap[type] || iconMap.info}"></i> <span>${escapeHtml(message)}</span>`;
+
             container.appendChild(toast);
-            
-            setTimeout(() => {
+            requestAnimationFrame(() => {
                 toast.classList.remove('translate-y-2', 'opacity-0');
-            }, 10);
+            });
 
             setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-[-8px]');
+                toast.classList.add('opacity-0', '-translate-y-2');
                 setTimeout(() => toast.remove(), 300);
-            }, 3000);
+            }, 3200);
         }
 
-        // GENERATE RANDOM ROOM CODE
         function generateRandomRoom() {
-            const code = Math.floor(1000 + Math.random() * 9000).toString();
-            document.getElementById('input-room-code').value = code;
-            showToast(`已生成隨機房號: ${code}`);
+            const randomCode = Math.floor(1000 + Math.random() * 9000).toString();
+            document.getElementById('input-room-code').value = randomCode;
+            showToast(`已產生新房號：${randomCode}`, 'info');
         }
 
-        // COPY ROOM CODE
-        function copyRoomCode() {
-            if (!currentRoomCode) return;
+        function copyInviteLink() {
+            const roomToCopy = currentRoomCode || document.getElementById('input-room-code').value.trim().toUpperCase();
+            if (!roomToCopy) {
+                showToast("目前尚未設定房號", "error");
+                return;
+            }
+
+            // 組合帶有 ?room=房號 的分享網址，方便同學點擊直接分流進入
+            const shareUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(roomToCopy)}`;
+            const copyText = `【雲端心電感應】房號：${roomToCopy}\n點擊加入同組：${shareUrl}`;
+
             const dummy = document.createElement("textarea");
             document.body.appendChild(dummy);
-            dummy.value = currentRoomCode;
+            dummy.value = copyText;
             dummy.select();
             document.execCommand("copy");
             document.body.removeChild(dummy);
-            showToast(`已複製房間代碼: ${currentRoomCode}`, 'success');
+
+            showToast(`已複製房號 [${roomToCopy}] 與邀請連結！`, 'success');
         }
 
-        // ENTER ROOM (JOIN / CREATE)
+        // ==========================================
+        // 5. ROOM ROUTING (CREATE / JOIN / LEAVE)
+        // ==========================================
         async function enterGame(mode) {
             const nameInput = document.getElementById('input-player-name').value.trim();
             let roomInput = document.getElementById('input-room-code').value.trim().toUpperCase();
 
             if (!nameInput) {
-                showToast("請輸入玩家暱稱", "error");
+                showToast("請先輸入你的玩家暱稱", "error");
+                document.getElementById('input-player-name').focus();
                 return;
             }
+
             if (!roomInput) {
                 if (mode === 'create') {
                     roomInput = Math.floor(1000 + Math.random() * 9000).toString();
                     document.getElementById('input-room-code').value = roomInput;
                 } else {
-                    showToast("請輸入或生成房間代碼", "error");
+                    showToast("請輸入要加入的房間代碼", "error");
+                    document.getElementById('input-room-code').focus();
                     return;
                 }
             }
 
             currentPlayerName = nameInput;
             currentRoomCode = roomInput;
-            lastRenderedSignature = ""; // 重置快取簽章
+            lastRenderedAnswersJSON = "";
+            lastKnownStatus = "setup";
 
             localStorage.setItem('tp_player_name', currentPlayerName);
             localStorage.setItem('tp_room_code', currentRoomCode);
 
+            // 更新網址列參數（不重新整理頁面）
+            const newUrl = `${window.location.pathname}?room=${encodeURIComponent(currentRoomCode)}`;
+            window.history.replaceState({ path: newUrl }, '', newUrl);
+
+            // 切換畫面顯示
             document.getElementById('display-room-code').innerText = currentRoomCode;
             document.getElementById('host-modal-room-code').innerText = currentRoomCode;
-            document.getElementById('current-user-display').innerText = `玩家: ${currentPlayerName}`;
+            document.getElementById('current-user-display').innerText = currentPlayerName;
 
             document.getElementById('screen-login').classList.add('hidden');
             document.getElementById('screen-game').classList.remove('hidden');
@@ -409,245 +474,233 @@
             document.getElementById('header-room-info').classList.add('flex');
 
             if (mode === 'create') {
-                showToast(`已創建並進入房間 [${currentRoomCode}]`, "success");
-                // 觸發一次 reset 確保 GAS 試算表建立該房號列位
+                showToast(`已開啟分組房間 [${currentRoomCode}]，可點右下角鑰匙出題`, "success");
+                // 呼叫 reset 確保 Google 試算表新增該房號的多列資料紀錄
                 await sendPostAction({ action: 'reset' });
             } else {
-                showToast(`成功登入房間 [${currentRoomCode}]`, "success");
+                showToast(`已加入分組房間 [${currentRoomCode}]`, "success");
                 await fetchGameState();
             }
 
             startPolling();
         }
 
-        // LEAVE ROOM
         function leaveRoom() {
             stopPolling();
             currentRoomCode = "";
-            lastRenderedSignature = "";
+            lastRenderedAnswersJSON = "";
+            document.getElementById('host-modal-room-code').innerText = "未進入房間";
             document.getElementById('screen-game').classList.add('hidden');
             document.getElementById('header-room-info').classList.add('hidden');
             document.getElementById('header-room-info').classList.remove('flex');
             document.getElementById('screen-login').classList.remove('hidden');
-            showToast("已離開房間");
+            showToast("已離開目前房間", "info");
         }
 
-        // POLLING MECHANISM
+        // ==========================================
+        // 6. POLLING & GOOGLE APPS SCRIPT FETCH API
+        // ==========================================
         function startPolling() {
             stopPolling();
             pollingTimer = setInterval(fetchGameState, POLLING_INTERVAL);
         }
 
         function stopPolling() {
-            if (pollingTimer) clearInterval(pollingTimer);
+            if (pollingTimer) {
+                clearInterval(pollingTimer);
+                pollingTimer = null;
+            }
         }
 
-        // API GET: FETCH GAME STATE FROM GAS
+        // GET: 根據 ?room= 參數抓取對應房間的遊戲狀態
         async function fetchGameState() {
             if (!currentRoomCode) return;
 
-            if (isOfflineDemoMode) {
-                const roomData = mockDatabase[currentRoomCode] || { status: "setup", question: "", answers: {} };
-                updateUIWithState(roomData);
-                const now = new Date();
-                document.getElementById('last-sync-time').innerText = `本地同步: ${now.toTimeString().split(' ')[0]}`;
-                return;
-            }
+            const syncDot = document.getElementById('sync-dot');
+            const syncLabel = document.getElementById('last-sync-time');
 
             try {
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 4000);
-
-                const response = await fetch(`${GAS_API_URL}?room=${encodeURIComponent(currentRoomCode)}`, {
+                const requestUrl = `${GAS_API_URL}?room=${encodeURIComponent(currentRoomCode)}&_t=${Date.now()}`;
+                const response = await fetch(requestUrl, {
                     method: 'GET',
-                    mode: 'cors',
-                    redirect: 'follow',
-                    signal: controller.signal
+                    redirect: 'follow'
                 });
-                clearTimeout(timeoutId);
 
-                if (!response.ok) throw new Error("Network response error");
-                
-                const data = await response.json();
-                updateUIWithState(data);
-                
-                const now = new Date();
-                document.getElementById('last-sync-time').innerText = `同步: ${now.toTimeString().split(' ')[0]}`;
-            } catch (err) {
-                if (!isOfflineDemoMode) {
-                    isOfflineDemoMode = true;
-                    showToast("偵測到跨網域限制，已切換為本地演示模式", "info");
-                    fetchGameState();
-                }
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                const roomData = await response.json();
+                updateUIWithState(roomData);
+
+                const timeStr = new Date().toTimeString().split(' ')[0];
+                syncLabel.innerText = `SYNC: ${timeStr}`;
+                syncLabel.classList.remove('text-red-400');
+                syncDot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+            } catch (error) {
+                syncLabel.innerText = `RECONNECTING...`;
+                syncLabel.classList.add('text-red-400');
+                syncDot.className = "w-2 h-2 rounded-full bg-red-500";
             }
         }
 
-        // API POST: SEND ACTION TO GAS
+        // POST: 更新房間狀態或送出玩家答案至 GAS
         async function sendPostAction(payload) {
+            if (!currentRoomCode) {
+                showToast("請先登入或創建房間", "error");
+                return false;
+            }
+
             payload.room = currentRoomCode;
 
-            if (isOfflineDemoMode) {
-                handleMockPostAction(payload);
-                fetchGameState();
-                return { success: true };
-            }
-
             try {
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 4000);
-
-                const response = await fetch(GAS_API_URL, {
+                // 使用 text/plain 與 no-cors 避免 GAS 跨網域預檢 (Preflight) 失敗
+                await fetch(GAS_API_URL, {
                     method: 'POST',
-                    mode: 'cors',
-                    redirect: 'follow',
-                    signal: controller.signal,
-                    body: JSON.stringify(payload),
+                    mode: 'no-cors',
                     headers: {
                         'Content-Type': 'text/plain;charset=utf-8'
-                    }
+                    },
+                    body: JSON.stringify(payload)
                 });
-                clearTimeout(timeoutId);
 
-                const resData = await response.json();
-                fetchGameState();
-                return resData;
-            } catch (err) {
-                isOfflineDemoMode = true;
-                handleMockPostAction(payload);
-                fetchGameState();
-                return { success: true };
+                // 等待試算表寫入完成後立即拉取最新狀態
+                await new Promise(resolve => setTimeout(resolve, 650));
+                await fetchGameState();
+                return true;
+            } catch (error) {
+                showToast("資料傳送異常，請檢查網路連線", "error");
+                return false;
             }
         }
 
-        // LOCAL MOCK HANDLER (模擬 GAS doPost 邏輯)
-        function handleMockPostAction(req) {
-            const room = req.room || "default";
-            if (!mockDatabase[room]) {
-                mockDatabase[room] = { status: "setup", question: "", answers: {} };
-            }
-            if (req.action === "reset") {
-                mockDatabase[room] = { status: "setup", question: "", answers: {} };
-            } else if (req.action === "set_question") {
-                mockDatabase[room].status = "playing";
-                mockDatabase[room].question = req.question;
-                mockDatabase[room].answers = {};
-            } else if (req.action === "submit_answer") {
-                mockDatabase[room].answers[req.playerName] = req.answer;
-            } else if (req.action === "reveal") {
-                mockDatabase[room].status = "revealed";
-            }
-        }
-
-        // UPDATE UI BASED ON GAME STATE
+        // ==========================================
+        // 7. STATE RENDERING & 3D CARD FLIP LOGIC
+        // ==========================================
         function updateUIWithState(data) {
             const status = data.status || "setup";
-            const question = data.question || "等待房主出題中...";
+            const question = data.question ? data.question : "等待房主出題中...";
             const answers = data.answers || {};
 
-            // 1. Update Question & Status Badge
+            // 更新題目文字
             document.getElementById('display-question').innerText = question;
+
+            // 更新狀態徽章與作答區顯示
             const badge = document.getElementById('game-status-badge');
+            const answerBlock = document.getElementById('answer-input-block');
 
             if (status === 'setup') {
-                badge.className = "px-2.5 py-1 bg-neutral-900 text-neutral-400 border border-neutral-800 rounded-full text-[11px] font-mono uppercase tracking-wider";
-                badge.innerHTML = `<i class="fa-solid fa-hourglass-start mr-1"></i> 準備中 (Setup)`;
-                document.getElementById('answer-input-block').classList.add('hidden');
+                badge.className = "px-3 py-1 bg-neutral-900 text-neutral-400 border border-white/15 rounded-full text-[11px] font-mono uppercase tracking-wider";
+                badge.innerHTML = `<i class="fa-regular fa-clock mr-1.5"></i> 等待出題 (SETUP)`;
+                answerBlock.classList.add('hidden');
             } else if (status === 'playing') {
-                badge.className = "px-2.5 py-1 bg-amber-950/60 text-amber-300 border border-amber-700/50 rounded-full text-[11px] font-mono uppercase tracking-wider";
-                badge.innerHTML = `<i class="fa-solid fa-pen-ruler mr-1 animate-pulse"></i> 填答中 (Playing)`;
-                document.getElementById('answer-input-block').classList.remove('hidden');
+                badge.className = "px-3 py-1 bg-white/10 text-white border border-white/30 rounded-full text-[11px] font-mono uppercase tracking-wider";
+                badge.innerHTML = `<i class="fa-solid fa-pen-nib mr-1.5 animate-bounce"></i> 默契填答中 (PLAYING)`;
+                answerBlock.classList.remove('hidden');
             } else if (status === 'revealed') {
-                badge.className = "px-2.5 py-1 bg-emerald-950/60 text-emerald-300 border border-emerald-700/50 rounded-full text-[11px] font-mono uppercase tracking-wider";
-                badge.innerHTML = `<i class="fa-solid fa-eye mr-1"></i> 已開牌 (Revealed)`;
-                document.getElementById('answer-input-block').classList.add('hidden');
+                badge.className = "px-3 py-1 bg-white text-black font-bold rounded-full text-[11px] font-mono uppercase tracking-wider";
+                badge.innerHTML = `<i class="fa-solid fa-eye mr-1.5"></i> 全體已開牌 (REVEALED)`;
+                answerBlock.classList.add('hidden');
             }
 
-            // Notify state change
+            // 狀態切換提示
             if (lastKnownStatus !== status) {
                 if (status === 'playing') {
-                    showToast("新題目已發布！請大家開始填答", "info");
                     document.getElementById('input-player-answer').value = '';
+                    showToast("新題目已發布！請輸入你的答案", "info");
+                } else if (status === 'revealed') {
+                    showToast("房主已按下開牌！答案揭曉", "success");
+                } else if (status === 'setup') {
+                    showToast("房間已重置，等待下一題", "info");
                 }
-                if (status === 'revealed') showToast("全體答案已揭曉！", "success");
-                if (status === 'setup') showToast("遊戲狀態已由房主重置", "info");
                 lastKnownStatus = status;
             }
 
-            // Check if current user has already submitted answer
-            if (answers[currentPlayerName]) {
-                document.getElementById('submitted-status-text').classList.remove('hidden');
+            // 顯示自己是否已完成填答
+            const submittedIndicator = document.getElementById('submitted-status-text');
+            if (answers[currentPlayerName] !== undefined) {
+                submittedIndicator.classList.remove('hidden');
             } else {
-                document.getElementById('submitted-status-text').classList.add('hidden');
+                submittedIndicator.classList.add('hidden');
             }
 
-            // 2. Render Cards Grid with 3D Flip (Optimized to preserve CSS transitions)
+            // 渲染玩家卡牌並控制 3D 翻轉動畫
             renderPlayerCards(answers, status === 'revealed');
         }
 
-        // RENDER CARDS & 3D ANIMATION CONTROL
         function renderPlayerCards(answers, isRevealed) {
             const container = document.getElementById('cards-grid');
             const playerNames = Object.keys(answers);
-            
             document.getElementById('player-count').innerText = playerNames.length;
 
             if (playerNames.length === 0) {
-                if (lastRenderedSignature !== "EMPTY") {
+                if (lastRenderedAnswersJSON !== "EMPTY") {
                     container.innerHTML = `
-                        <div class="col-span-full py-12 text-center text-neutral-600 font-mono text-xs border border-dashed border-neutral-800 rounded-2xl">
-                            目前尚無玩家送出答案...
+                        <div class="col-span-full py-14 text-center text-neutral-500 font-mono text-xs border border-dashed border-white/15 rounded-3xl bg-white/[0.01]">
+                            <i class="fa-regular fa-clone text-xl mb-2 block text-neutral-600"></i>
+                            目前尚無玩家送出答案，等待第一位玩家作答...
                         </div>
                     `;
-                    lastRenderedSignature = "EMPTY";
+                    lastRenderedAnswersJSON = "EMPTY";
                 }
                 return;
             }
 
-            // 產生目前答案內容的指紋（不包含 isRevealed 狀態），若玩家名單與答案內容沒變，僅切換翻牌 class 即可，確保 3D 動畫滑順不閃爍
-            const currentAnswersSignature = JSON.stringify(answers);
+            const currentAnswersJSON = JSON.stringify(answers);
 
-            if (lastRenderedSignature !== currentAnswersSignature) {
-                let html = '';
-                playerNames.forEach(name => {
+            // 僅在玩家名單或答案內容變動時重建 DOM；若僅狀態變成 revealed，則直接切換 class 確保 3D 翻牌動畫完整播放
+            if (lastRenderedAnswersJSON !== currentAnswersJSON) {
+                let cardsHtml = '';
+                playerNames.forEach((name, idx) => {
                     const answerText = answers[name] || "未填答";
                     const isSelf = name === currentPlayerName;
 
-                    html += `
-                        <div class="card-container perspective-1000 h-44 w-full ${isRevealed ? 'is-flipped' : ''}">
-                            <div class="card-inner relative w-full h-full transform-style-3d">
+                    cardsHtml += `
+                        <div class="card-container perspective-1000 h-48 w-full ${isRevealed ? 'is-flipped' : ''}">
+                            <div class="card-inner relative w-full h-full transform-style-3d" style="transition-delay: ${idx * 60}ms;">
                                 
-                                <!-- CARD FRONT (蓋牌面 / Face Down) -->
-                                <div class="absolute inset-0 w-full h-full backface-hidden korean-card rounded-2xl p-5 flex flex-col justify-between border ${isSelf ? 'border-white/40' : 'border-neutral-800'} shadow-lg">
+                                <!-- FRONT SIDE (蓋牌背面 - 黑底極簡風) -->
+                                <div class="absolute inset-0 w-full h-full backface-hidden korean-panel card-pattern rounded-3xl p-5 flex flex-col justify-between border ${isSelf ? 'border-white/50' : 'border-white/15'}">
                                     <div class="flex items-center justify-between">
-                                        <span class="text-xs font-mono text-neutral-400 flex items-center gap-1.5">
-                                            <i class="fa-solid fa-user text-[10px] text-neutral-500"></i> ${escapeHtml(name)} ${isSelf ? '(你)' : ''}
+                                        <span class="text-xs font-mono font-semibold text-neutral-200 truncate max-w-[140px]">
+                                            ${escapeHtml(name)} ${isSelf ? '<span class="text-[10px] text-neutral-400">(YOU)</span>' : ''}
                                         </span>
-                                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                                        <span class="px-2 py-0.5 text-[9px] font-mono rounded-full bg-white/10 text-neutral-300 border border-white/10">
+                                            READY
+                                        </span>
                                     </div>
-                                    <div class="text-center my-auto">
-                                        <i class="fa-solid fa-lock text-2xl text-neutral-600 mb-1"></i>
-                                        <p class="text-[11px] font-mono text-neutral-500">答案已封存</p>
+
+                                    <div class="text-center my-auto space-y-1.5">
+                                        <div class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mx-auto">
+                                            <i class="fa-solid fa-lock text-sm text-neutral-400"></i>
+                                        </div>
+                                        <p class="text-[11px] font-mono tracking-widest text-neutral-400 uppercase">已鎖定答案</p>
                                     </div>
-                                    <div class="text-[10px] font-mono text-neutral-600 text-right">
-                                        STATUS: READY
+
+                                    <div class="flex items-center justify-between text-[10px] font-mono text-neutral-600 border-t border-white/5 pt-2">
+                                        <span>NO.${String(idx + 1).padStart(2, '0')}</span>
+                                        <span>HIDDEN</span>
                                     </div>
                                 </div>
 
-                                <!-- CARD BACK (開牌面 / Face Up) -->
-                                <div class="absolute inset-0 w-full h-full backface-hidden rotate-y-180 bg-neutral-100 text-black rounded-2xl p-5 flex flex-col justify-between shadow-2xl border border-white">
-                                    <div class="flex items-center justify-between border-b border-neutral-300 pb-2">
-                                        <span class="text-xs font-bold font-mono text-neutral-800 flex items-center gap-1.5">
-                                            <i class="fa-solid fa-circle-user text-black"></i> ${escapeHtml(name)}
+                                <!-- BACK SIDE (開牌正面 - 純白高對比韓風卡片) -->
+                                <div class="absolute inset-0 w-full h-full backface-hidden rotate-y-180 bg-white text-black rounded-3xl p-5 flex flex-col justify-between shadow-2xl border-2 border-white">
+                                    <div class="flex items-center justify-between border-b border-neutral-200 pb-2">
+                                        <span class="text-xs font-bold font-mono text-neutral-900 truncate max-w-[140px]">
+                                            ${escapeHtml(name)}
                                         </span>
-                                        <span class="text-[9px] font-mono bg-black text-white px-2 py-0.5 rounded-full">REVEALED</span>
+                                        <span class="text-[9px] font-mono font-bold bg-black text-white px-2 py-0.5 rounded-full tracking-wider">
+                                            SYNCED
+                                        </span>
                                     </div>
-                                    <div class="text-center my-auto px-2">
-                                        <p class="text-lg sm:text-xl font-extrabold text-neutral-900 tracking-tight leading-snug break-words">
-                                            "${escapeHtml(answerText)}"
+
+                                    <div class="text-center my-auto px-1">
+                                        <p class="text-xl sm:text-2xl font-black text-black tracking-tight leading-snug break-words">
+                                            ${escapeHtml(answerText)}
                                         </p>
                                     </div>
-                                    <div class="text-[10px] font-mono text-neutral-500 text-right border-t border-neutral-200 pt-1">
-                                        TELEPATHY MATCH
+
+                                    <div class="flex items-center justify-between text-[10px] font-mono text-neutral-400 border-t border-neutral-200 pt-2">
+                                        <span>NO.${String(idx + 1).padStart(2, '0')}</span>
+                                        <span>TELEPATHY</span>
                                     </div>
                                 </div>
 
@@ -656,10 +709,9 @@
                     `;
                 });
 
-                container.innerHTML = html;
-                lastRenderedSignature = currentAnswersSignature;
+                container.innerHTML = cardsHtml;
+                lastRenderedAnswersJSON = currentAnswersJSON;
             } else {
-                // 若內容未變，僅同步更新所有卡牌的翻轉狀態，觸發流暢的 CSS 3D 翻牌過渡
                 const cards = container.querySelectorAll('.card-container');
                 cards.forEach(card => {
                     if (isRevealed) {
@@ -671,69 +723,99 @@
             }
         }
 
-        // PLAYER ACTION: SUBMIT ANSWER
+        // ==========================================
+        // 8. PLAYER & HIDDEN HOST ACTIONS
+        // ==========================================
         async function submitAnswer() {
             const input = document.getElementById('input-player-answer');
             const answer = input.value.trim();
 
             if (!answer) {
-                showToast("請輸入答案後再傳送", "error");
+                showToast("請輸入答案後再送出", "error");
+                input.focus();
                 return;
             }
 
             const btn = document.getElementById('btn-submit-answer');
             btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> 傳送中...`;
+            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> 傳送中`;
 
-            await sendPostAction({
+            const success = await sendPostAction({
                 action: 'submit_answer',
                 playerName: currentPlayerName,
                 answer: answer
             });
 
             btn.disabled = false;
-            btn.innerHTML = `<i class="fa-solid fa-paper-plane text-xs"></i> 傳送答案`;
-            showToast("答案已成功傳送！", "success");
+            btn.innerHTML = `<i class="fa-solid fa-paper-plane text-xs"></i> 送出答案`;
+
+            if (success) {
+                showToast("你的答案已同步至雲端！", "success");
+            }
         }
 
-        // HOST CONTROLLER ACTIONS
         function toggleHostModal() {
             const modal = document.getElementById('host-modal');
             modal.classList.toggle('hidden');
+            if (!modal.classList.contains('hidden') && currentRoomCode) {
+                document.getElementById('host-input-question').focus();
+            }
         }
 
         async function hostSetQuestion() {
+            if (!currentRoomCode) {
+                showToast("請先建立或進入一個房間後再出題", "error");
+                return;
+            }
+
             const qInput = document.getElementById('host-input-question');
             const question = qInput.value.trim();
 
             if (!question) {
-                showToast("請輸入題目內容", "error");
+                showToast("請輸入要發布的題目內容", "error");
+                qInput.focus();
                 return;
             }
 
-            await sendPostAction({
+            toggleHostModal();
+            showToast("正在發布題目...", "info");
+
+            const success = await sendPostAction({
                 action: 'set_question',
                 question: question
             });
 
-            qInput.value = '';
-            toggleHostModal();
-            showToast("已發布新題目並將全體重置為填答階段", "success");
+            if (success) {
+                qInput.value = '';
+                showToast("題目已發布！全體進入填答階段", "success");
+            }
         }
 
         async function hostRevealCards() {
-            await sendPostAction({ action: 'reveal' });
+            if (!currentRoomCode) {
+                showToast("請先進入房間再執行開牌", "error");
+                return;
+            }
+
             toggleHostModal();
-            showToast("已觸發全體開牌！", "success");
+            showToast("正在觸發全體 3D 開牌...", "info");
+            await sendPostAction({ action: 'reveal' });
         }
 
         async function hostResetGame() {
-            await sendPostAction({ action: 'reset' });
+            if (!currentRoomCode) {
+                showToast("請先進入房間再重置", "error");
+                return;
+            }
+
             toggleHostModal();
-            showToast("已重置房間狀態", "info");
+            showToast("正在重置房間資料...", "info");
+            await sendPostAction({ action: 'reset' });
         }
 
-        // UTILITY: ESCAPE HTML
+        // ==========================================
+        // 9. SECURITY HELPER
+        // ==========================================
         function escapeHtml(str) {
             return String(str)
                 .replace(/&/g, "&amp;")
